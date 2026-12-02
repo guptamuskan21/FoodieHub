@@ -1,2 +1,309 @@
-# FoodieHub
-A Full Stack Food Ordering Website using HTML, CSS, JavaScript, Node.js, Express and MongoDB
+# 🍔 FoodieHub — Full-Stack Food Ordering Platform
+
+A full-stack food ordering website built using **HTML, CSS, JavaScript, Node.js, Express.js, and MongoDB**.
+
+FoodieHub provides customers with an online food ordering experience and gives administrators tools to manage restaurants, food items, and customer orders through a dedicated dashboard.
+
+---
+
+## 📌 Overview
+
+FoodieHub is a web-based application developed to demonstrate practical full-stack web development.
+
+The platform connects a customer-facing website with a backend REST API and MongoDB database. It includes authentication, role-based access, restaurant and food management, shopping cart functionality, checkout, and order tracking.
+
+## ✨ Features
+
+### 👤 Customer Features
+- User registration and login
+- JWT-based authentication
+- Browse restaurants and available food items
+- View food details and prices
+- Add items to the shopping cart
+- Manage cart quantities
+- Checkout and place orders
+- View order history
+- Track order status
+- Automatic delivery fee calculation
+
+### 🛠️ Admin Dashboard
+- Protected admin access
+- Add, edit, and delete restaurants
+- Add, edit, and delete food items
+- Manage food availability
+- View customer orders
+- Update order status
+
+### 💰 Delivery Fee System
+
+| Order Subtotal | Delivery Fee |
+|---|---:|
+| ₹300 or below | ₹35 |
+| Above ₹300 | Free |
+
+Delivery charges are calculated by the backend during order placement.
+
+---
+
+## 🧰 Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Runtime | Node.js |
+| Backend Framework | Express.js |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JSON Web Token (JWT) |
+| Password Hashing | bcryptjs |
+| API Testing | Postman |
+| Version Control | Git and GitHub |
+| Code Editor | Visual Studio Code |
+
+---
+
+## 🏗️ Application Architecture
+
+FoodieHub follows a frontend-backend architecture.
+
+```text
+             CUSTOMER / ADMIN
+                    |
+                    v
+             FRONTEND WEBSITE
+              HTML / CSS / JS
+                    |
+                    v
+               REST API
+              Express.js
+                    |
+                    v
+              BACKEND LOGIC
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+        Users   Restaurants  Foods
+          |         |         |
+          +---------+---------+
+                    |
+                    v
+                  Orders
+                    |
+                    v
+                 MongoDB
+```
+
+### Main Components
+
+- **Frontend:** Handles the customer website, admin dashboard, and user interactions.
+- **Backend:** Handles API requests, authentication, authorization, and application logic.
+- **Database:** Stores user, restaurant, food, and order information.
+
+---
+
+## 📂 Project Structure
+
+```text
+FoodieHub/
+│
+├── backend/
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── adminMiddleware.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Restaurant.js
+│   │   ├── Food.js
+│   │   └── Order.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── protectedRoutes.js
+│   │   ├── restaurantRoutes.js
+│   │   ├── foodRoutes.js
+│   │   └── orderRoutes.js
+│   │
+│   ├── server.js
+│   ├── package.json
+│   └── .env
+│
+├── index.html
+├── admin.html
+├── admin-manage.html
+├── admin-food.html
+├── script.js
+├── style.css
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+- Node.js and npm
+- MongoDB Atlas account or local MongoDB installation
+- Git
+- Visual Studio Code
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/guptamuskan21/FoodieHub.git
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd FoodieHub
+```
+
+### 3. Install Dependencies
+
+```bash
+cd backend
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file inside the `backend` directory.
+
+Add your MongoDB connection string:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+```
+
+Also configure the JWT secret using the exact environment variable name expected by your authentication code.
+
+**Security:** Never commit your `.env` file, database credentials, or secret keys to GitHub.
+
+### 5. Start the Backend
+
+For normal execution:
+
+```bash
+npm start
+```
+
+For development with automatic restart:
+
+```bash
+npm run dev
+```
+
+The backend runs at:
+
+```text
+http://localhost:5000
+```
+
+### 6. Run the Frontend
+
+Open the root `index.html` file using the Visual Studio Code Live Server extension.
+
+Keep the backend server running while using features that require API communication.
+
+---
+
+## 🔌 API Modules
+
+The backend exposes the following API route groups:
+
+| Module | Base Endpoint |
+|---|---|
+| Authentication | `/api/auth` |
+| Protected Routes | `/api/protected` |
+| Restaurants | `/api/restaurants` |
+| Food Items | `/api/foods` |
+| Orders | `/api/orders` |
+
+### Health Check
+
+```http
+GET /api/health
+```
+
+Checks whether the API is running.
+
+### Database Status
+
+```http
+GET /api/db-status
+```
+
+Checks the MongoDB connection status.
+
+---
+
+## 🔐 Security
+
+FoodieHub incorporates:
+
+- JWT-based authentication
+- Protected API routes
+- Admin authorization middleware
+- Password hashing with bcryptjs
+- Environment variables for sensitive configuration
+
+---
+
+## 📸 Screenshots
+
+Screenshots of the following application sections will be added:
+
+- Customer homepage
+- Restaurant listings
+- Food menu
+- Shopping cart and checkout
+- Order tracking
+- Admin dashboard
+- Restaurant management
+- Food management
+
+---
+
+## 🚀 Future Enhancements
+
+- Online payment gateway integration
+- Restaurant search and advanced filtering
+- Improved mobile responsiveness
+- Email and order notifications
+- Cloud deployment
+- Advanced order analytics
+
+---
+
+## 🎯 Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Full-stack web development
+- REST API development and integration
+- MongoDB database management
+- Authentication and authorization
+- CRUD operations
+- Backend business logic
+- Frontend-backend communication
+- Git and GitHub version control
+
+---
+
+## 👨‍💻 Author
+
+Muskan
+
+GitHub: [@guptamuskan21](https://github.com/guptamuskan21)
+
+**Repository:** [FoodieHub](https://github.com/guptamuskan21/FoodieHub)
+
+---
+
+<p align="center">
+  <strong>FoodieHub — Bringing food ordering and management together.</strong>
+</p>

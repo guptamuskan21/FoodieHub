@@ -13,7 +13,7 @@
     "express",
     "mongodb"
   ],
-  "author": "Haseeb",
+  "author": "Muskan",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
