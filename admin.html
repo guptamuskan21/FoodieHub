@@ -1,0 +1,1220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f6f7fb;
+            color: #242424;
+        }
+
+        :root {
+            --orange: #f26a0b;
+            --orange-dark: #d95800;
+            --green: #16a34a;
+            --red: #dc2626;
+            --border: #e8e8e8;
+        }
+
+        .admin-header {
+            background: #ffffff;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            color: var(--orange);
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-badge {
+            background: #fff1e6;
+            color: #c75000;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: #222;
+            color: white;
+        }
+
+        .admin-link {
+            text-decoration: none;
+            color: #d95800;
+            background: #fff1e6;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .admin-link:hover {
+            background: #ffe2cc;
+        }
+
+        .refresh-btn {
+            background: var(--orange);
+            color: white;
+        }
+
+        .refresh-btn:hover {
+            background: var(--orange-dark);
+        }
+
+        .dashboard {
+            width: 92%;
+            max-width: 1450px;
+            margin: 35px auto;
+        }
+
+        .dashboard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .dashboard-heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-heading p {
+            color: #777;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+            border: 1px solid #eee;
+        }
+
+        .stat-card .stat-label {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .stat-card.orange .stat-value {
+            color: var(--orange);
+        }
+
+        .stat-card.green .stat-value {
+            color: var(--green);
+        }
+
+        .stat-card.red .stat-value {
+            color: var(--red);
+        }
+
+        .orders-panel {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid #eee;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .orders-panel-header {
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .orders-panel-header h2 {
+            font-size: 21px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls input,
+        .filter-controls select {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+        }
+
+        .filter-controls input:focus,
+        .filter-controls select:focus {
+            border-color: var(--orange);
+        }
+
+        .orders-list {
+            padding: 20px;
+        }
+
+        .order-card {
+            border: 1px solid #e9e9e9;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .order-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-card-header {
+            background: #fafafa;
+            padding: 17px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .order-number {
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .order-date {
+            color: #777;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .status-badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .status-pending {
+            background: #fff3c4;
+            color: #8a6500;
+        }
+
+        .status-confirmed {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-preparing {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .status-out_for_delivery {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .status-delivered {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .order-card-body {
+            padding: 20px;
+        }
+
+        .order-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-block {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .info-block strong {
+            color: #444;
+        }
+
+        .order-items {
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            margin: 15px 0;
+        }
+
+        .order-items h4 {
+            margin-bottom: 12px;
+        }
+
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .order-total-section {
+            background: #fffaf5;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 14px;
+        }
+
+        .price-row.total {
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+            margin-top: 8px;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--orange);
+        }
+
+        .status-management {
+            margin-top: 18px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-management label {
+            font-weight: 700;
+        }
+
+        .status-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-controls select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .update-btn {
+            background: var(--orange);
+            color: white;
+        }
+
+        .update-btn:hover {
+            background: var(--orange-dark);
+        }
+
+        .update-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state,
+        .loading-state,
+        .error-state {
+            padding: 45px 20px;
+            text-align: center;
+            color: #777;
+        }
+
+        .error-state {
+            color: #b91c1c;
+        }
+
+        .notice {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .notice.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .notice.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: #999;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .admin-header {
+                padding: 15px;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+
+            .admin-badge {
+                display: none;
+            }
+
+            .dashboard {
+                width: 94%;
+                margin: 22px auto;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 24px;
+            }
+
+            .stats-grid {
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .stat-card .stat-value {
+                font-size: 23px;
+            }
+
+            .orders-list {
+                padding: 12px;
+            }
+
+            .order-card-body {
+                padding: 15px;
+            }
+
+            .order-info-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .status-management {
+                align-items: stretch;
+            }
+
+            .status-controls {
+                width: 100%;
+            }
+
+            .status-controls select,
+            .status-controls button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-header">
+    <div class="brand">FoodieHub</div>
+
+    <div class="header-right">
+        <span class="admin-badge">ADMIN PANEL</span>
+
+        <a href="admin-manage.html" class="admin-link">
+            Restaurants
+        </a>
+
+        <a href="admin-food.html" class="admin-link">
+            Food Management
+        </a>
+
+        <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+    </div>
+</header>
+
+<main class="dashboard">
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Manage customer orders and delivery status.</p>
+        </div>
+
+        <button class="refresh-btn" onclick="loadOrders()">↻ Refresh Orders</button>
+    </div>
+
+    <div id="notice" class="notice"></div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card orange">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="total-orders">0</div>
+        </div>
+
+        <div class="stat-card green">
+            <div class="stat-label">Delivered Orders</div>
+            <div class="stat-value" id="delivered-orders">0</div>
+        </div>
+
+        <div class="stat-card red">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-value" id="pending-orders">0</div>
+        </div>
+
+        <div class="stat-card orange">
+            <div class="stat-label">Total Order Value</div>
+            <div class="stat-value" id="total-revenue">₹0</div>
+        </div>
+
+    </section>
+
+    <section class="orders-panel">
+
+        <div class="orders-panel-header">
+            <h2>All Orders</h2>
+
+            <div class="filter-controls">
+                <input
+                    type="text"
+                    id="search-orders"
+                    placeholder="Search order / customer..."
+                >
+
+                <select id="filter-status">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="preparing">Preparing</option>
+                    <option value="out_for_delivery">Out for Delivery</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="orders-list" class="orders-list">
+            <div class="loading-state">Loading orders...</div>
+        </div>
+
+    </section>
+
+    <p id="last-updated" class="last-updated"></p>
+
+</main>
+
+<script>
+    // ========================================================
+    // FOODIEHUB ADMIN DASHBOARD
+    // ========================================================
+
+    const API_BASE = "http://localhost:5000/api";
+
+    let allOrders = [];
+    // ========================================================
+    // VERIFY ADMIN LOGIN
+    // ========================================================
+
+    function verifyAdminLogin() {
+
+        const token = localStorage.getItem("foodiehub-token");
+
+        let user = null;
+
+        try {
+            user = JSON.parse(
+                localStorage.getItem("foodiehub-user")
+            );
+        } catch (error) {
+            user = null;
+        }
+
+        if (!token || !user || user.role !== "admin") {
+            alert("Admin access required. Please log in with an admin account.");
+            window.location.replace("index.html");
+            return false;
+        }
+
+        return true;
+    }
+
+    // ========================================================
+    // FIND JWT TOKEN IN LOCAL STORAGE
+    // ========================================================
+
+    function findToken() {
+
+        const preferredKeys = [
+            "foodiehub-token",
+            "token",
+            "authToken",
+            "accessToken",
+            "jwt",
+            "foodiehubToken",
+            "foodiehub_token"
+        ];
+
+        for (const key of preferredKeys) {
+
+            const value = localStorage.getItem(key);
+
+            if (value && value.split(".").length === 3) {
+                return value;
+            }
+
+            if (value) {
+                try {
+                    const parsed = JSON.parse(value);
+
+                    if (parsed.token) return parsed.token;
+                    if (parsed.accessToken) return parsed.accessToken;
+
+                } catch (error) {
+                    // Continue searching
+                }
+            }
+        }
+
+        // Search other localStorage entries
+        for (let i = 0; i < localStorage.length; i++) {
+
+            const key = localStorage.key(i);
+            const value = localStorage.getItem(key);
+
+            if (!value) continue;
+
+            if (value.split(".").length === 3) {
+                return value;
+            }
+
+            try {
+                const parsed = JSON.parse(value);
+
+                if (parsed.token) return parsed.token;
+                if (parsed.accessToken) return parsed.accessToken;
+
+            } catch (error) {
+                // Ignore non-JSON values
+            }
+        }
+
+        return null;
+    }
+
+
+    // ========================================================
+    // AUTHORIZATION HEADER
+    // ========================================================
+
+    function getAuthHeaders() {
+
+        const token = findToken();
+
+        if (!token) {
+            throw new Error(
+                "Login token not found. Please log in again."
+            );
+        }
+
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        };
+    }
+
+
+    // ========================================================
+    // NOTICE MESSAGE
+    // ========================================================
+
+    function showNotice(message, type = "success") {
+
+        const notice = document.getElementById("notice");
+
+        notice.textContent = message;
+        notice.className = "notice " + type;
+
+        setTimeout(() => {
+            notice.className = "notice";
+        }, 4000);
+    }
+
+
+    // ========================================================
+    // FORMAT PRICE
+    // ========================================================
+
+    function formatPrice(value) {
+
+        return "₹" + Number(value || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+
+    // ========================================================
+    // FORMAT DATE
+    // ========================================================
+
+    function formatDate(date) {
+
+        if (!date) return "Date unavailable";
+
+        return new Date(date).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+    }
+
+
+    // ========================================================
+    // STATUS FORMATTING
+    // ========================================================
+
+    function formatStatus(status) {
+
+        if (!status) return "Pending";
+
+        return status
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
+    }
+
+
+    function getStatusClass(status) {
+
+        return "status-" + (status || "pending");
+    }
+
+
+    // ========================================================
+    // LOAD ORDERS FROM BACKEND
+    // ========================================================
+
+    async function loadOrders() {
+
+        const ordersList = document.getElementById("orders-list");
+
+        ordersList.innerHTML = `
+            <div class="loading-state">
+                Loading orders...
+            </div>
+        `;
+
+        try {
+
+            const response = await fetch(`${API_BASE}/orders`, {
+                method: "GET",
+                headers: getAuthHeaders()
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                if (response.status === 401) {
+                    throw new Error("Session expired. Please log in again.");
+                }
+
+                if (response.status === 403) {
+                    throw new Error("Admin access denied. Your account is not an admin.");
+                }
+
+                throw new Error(data.message || "Unable to load orders.");
+            }
+
+            if (!data.success) {
+                throw new Error(data.message || "Failed to fetch orders.");
+            }
+
+            allOrders = data.orders || [];
+
+            updateStatistics();
+            renderOrders();
+
+            document.getElementById("last-updated").textContent =
+                "Last updated: " + new Date().toLocaleTimeString();
+
+        } catch (error) {
+
+            ordersList.innerHTML = `
+                <div class="error-state">
+                    <h3>Unable to load orders</h3>
+                    <p>${escapeHTML(error.message)}</p>
+                </div>
+            `;
+
+            showNotice(error.message, "error");
+        }
+    }
+
+
+    // ========================================================
+    // DASHBOARD STATISTICS
+    // ========================================================
+
+    function updateStatistics() {
+
+        const totalOrders = allOrders.length;
+
+        const deliveredOrders = allOrders.filter(order =>
+            order.orderStatus === "delivered"
+        ).length;
+
+        const pendingOrders = allOrders.filter(order =>
+            order.orderStatus === "pending"
+        ).length;
+
+        const totalRevenue = allOrders.reduce((sum, order) =>
+            sum + Number(order.total || 0), 0
+        );
+
+        document.getElementById("total-orders").textContent =
+            totalOrders;
+
+        document.getElementById("delivered-orders").textContent =
+            deliveredOrders;
+
+        document.getElementById("pending-orders").textContent =
+            pendingOrders;
+
+        document.getElementById("total-revenue").textContent =
+            formatPrice(totalRevenue);
+    }
+
+
+    // ========================================================
+    // RENDER ORDERS
+    // ========================================================
+
+    function renderOrders() {
+
+        const ordersList = document.getElementById("orders-list");
+
+        const searchTerm = document.getElementById("search-orders")
+            .value.toLowerCase().trim();
+
+        const statusFilter = document.getElementById("filter-status").value;
+
+        let filteredOrders = allOrders.filter(order => {
+
+            const customerName = order.user?.name || "";
+            const customerEmail = order.user?.email || "";
+            const orderId = order._id || "";
+            const shortId = orderId.slice(-8);
+
+            const matchesSearch =
+                customerName.toLowerCase().includes(searchTerm) ||
+                customerEmail.toLowerCase().includes(searchTerm) ||
+                shortId.toLowerCase().includes(searchTerm);
+
+            const matchesStatus =
+                statusFilter === "all" ||
+                order.orderStatus === statusFilter;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filteredOrders.length === 0) {
+
+            ordersList.innerHTML = `
+                <div class="empty-state">
+                    <h3>No orders found</h3>
+                    <p>There are no orders matching your filters.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        ordersList.innerHTML = filteredOrders.map(order =>
+            createOrderCard(order)
+        ).join("");
+    }
+
+
+    // ========================================================
+    // CREATE ORDER CARD
+    // ========================================================
+
+    function createOrderCard(order) {
+
+        const orderId = order._id || "";
+        const shortId = orderId.slice(-8);
+
+        const status = order.orderStatus || "pending";
+
+        const customerName = order.user?.name || "Unknown Customer";
+        const customerEmail = order.user?.email || "No email";
+
+        const deliveryAddress = order.deliveryAddress || "Not provided";
+        const phone = order.phone || "Not provided";
+
+        const items = order.items || [];
+
+        const itemsHTML = items.map(item => {
+
+            const itemName = item.name ||
+                item.food?.name ||
+                "Food Item";
+
+            const quantity = Number(item.quantity || 0);
+            const price = Number(item.price || 0);
+
+            return `
+                <div class="order-item-row">
+                    <span>${escapeHTML(itemName)} × ${quantity}</span>
+                    <strong>${formatPrice(price * quantity)}</strong>
+                </div>
+            `;
+
+        }).join("");
+
+        const subtotal = Number(order.subtotal || 0);
+        const deliveryFee = Number(order.deliveryFee || 0);
+        const total = Number(order.total || 0);
+
+        const isFinal =
+            status === "delivered" ||
+            status === "cancelled";
+
+        const statusOptions = [
+            ["pending", "Pending"],
+            ["confirmed", "Confirmed"],
+            ["preparing", "Preparing"],
+            ["out_for_delivery", "Out for Delivery"],
+            ["delivered", "Delivered"],
+            ["cancelled", "Cancelled"]
+        ];
+
+        const statusSelectHTML = statusOptions.map(([value, label]) => `
+            <option
+                value="${value}"
+                ${status === value ? "selected" : ""}
+            >
+                ${label}
+            </option>
+        `).join("");
+
+        return `
+            <article class="order-card" id="order-${orderId}">
+
+                <div class="order-card-header">
+
+                    <div>
+                        <div class="order-number">
+                            Order #${escapeHTML(shortId)}
+                        </div>
+
+                        <div class="order-date">
+                            ${formatDate(order.createdAt)}
+                        </div>
+                    </div>
+
+                    <span class="status-badge ${getStatusClass(status)}">
+                        ${formatStatus(status)}
+                    </span>
+
+                </div>
+
+                <div class="order-card-body">
+
+                    <div class="order-info-grid">
+
+                        <div class="info-block">
+                            <strong>Customer</strong><br>
+                            ${escapeHTML(customerName)}<br>
+                            ${escapeHTML(customerEmail)}<br>
+                            Phone: ${escapeHTML(phone)}
+                        </div>
+
+                        <div class="info-block">
+                            <strong>Delivery Address</strong><br>
+                            ${escapeHTML(deliveryAddress)}
+                        </div>
+
+                    </div>
+
+                    <div class="order-items">
+
+                        <h4>Order Items</h4>
+
+                        ${itemsHTML || "<p>No items found.</p>"}
+
+                    </div>
+
+                    <div class="order-total-section">
+
+                        <div class="price-row">
+                            <span>Subtotal</span>
+                            <span>${formatPrice(subtotal)}</span>
+                        </div>
+
+                        <div class="price-row">
+                            <span>Delivery Fee</span>
+                            <span>${formatPrice(deliveryFee)}</span>
+                        </div>
+
+                        <div class="price-row">
+                            <span>Payment Method</span>
+                            <span>${escapeHTML(order.paymentMethod || "N/A")}</span>
+                        </div>
+
+                        <div class="price-row total">
+                            <span>Total</span>
+                            <span>${formatPrice(total)}</span>
+                        </div>
+
+                    </div>
+
+                    <div class="status-management">
+
+                        <label>Manage Order Status</label>
+
+                        <div class="status-controls">
+
+                            <select
+                                id="status-select-${orderId}"
+                                ${isFinal ? "disabled" : ""}
+                            >
+                                ${statusSelectHTML}
+                            </select>
+
+                            <button
+                                class="update-btn"
+                                onclick="updateOrderStatus('${orderId}')"
+                                ${isFinal ? "disabled" : ""}
+                            >
+                                Update Status
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+        `;
+    }
+
+
+    // ========================================================
+    // UPDATE ORDER STATUS
+    // ========================================================
+
+    async function updateOrderStatus(orderId) {
+
+        const select = document.getElementById(
+            `status-select-${orderId}`
+        );
+
+        const newStatus = select.value;
+
+        const order = allOrders.find(o => o._id === orderId);
+
+        if (!order) {
+            showNotice("Order not found.", "error");
+            return;
+        }
+
+        if (order.orderStatus === newStatus) {
+            showNotice("This order already has that status.", "error");
+            return;
+        }
+
+        if (
+            order.orderStatus === "delivered" ||
+            order.orderStatus === "cancelled"
+        ) {
+            showNotice("Completed or cancelled orders cannot be changed.", "error");
+            return;
+        }
+
+        const button = document.querySelector(
+            `#order-${orderId} .update-btn`
+        );
+
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE}/orders/${orderId}/status`,
+                {
+                    method: "PUT",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        orderStatus: newStatus
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Status update failed.");
+            }
+
+            showNotice(
+                `Order status updated to ${formatStatus(newStatus)}.`,
+                "success"
+            );
+
+            await loadOrders();
+
+        } catch (error) {
+
+            showNotice(error.message, "error");
+
+            button.disabled = false;
+            button.textContent = "Update Status";
+        }
+    }
+
+
+    // ========================================================
+    // HTML ESCAPING
+    // ========================================================
+
+    function escapeHTML(value) {
+
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+
+    // ========================================================
+    // ADMIN LOGOUT
+    // ========================================================
+
+    
+    function logoutAdmin() {
+
+        const confirmLogout = confirm(
+            "Are you sure you want to log out?"
+        );
+
+        if (!confirmLogout) return;
+
+        // Remove FoodieHub authentication data
+        localStorage.removeItem("foodiehub-token");
+        localStorage.removeItem("foodiehub-user");
+
+        // Remove older authentication keys, if present
+        localStorage.removeItem("token");
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("jwt");
+        localStorage.removeItem("foodiehubToken");
+        localStorage.removeItem("foodiehub_token");
+        localStorage.removeItem("user");
+        localStorage.removeItem("currentUser");
+
+        // Return to customer homepage
+        window.location.replace("index.html");
+    }
+
+
+
+    // ========================================================
+    // FILTER LISTENERS
+    // ========================================================
+
+    document.getElementById("search-orders")
+        .addEventListener("input", renderOrders);
+
+    document.getElementById("filter-status")
+        .addEventListener("change", renderOrders);
+
+
+    // ========================================================
+    // INITIALIZATION
+    // ========================================================
+
+    if (verifyAdminLogin()) {
+        loadOrders();
+    }
+
+</script>
+
+</body>
+</html>

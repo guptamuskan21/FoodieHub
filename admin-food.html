@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub - Food Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f6fa;
+            color: #292929;
+        }
+
+        header {
+            background: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px #00000010;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand {
+            color: #ed6500;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        header a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px #00000008;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #ed6500;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #555;
+        }
+
+        .delete {
+            background: #d93025;
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #444;
+        }
+
+        .toggle input {
+            width: auto;
+        }
+
+        .food-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .food-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .food-info {
+            padding: 16px;
+        }
+
+        .food-info p {
+            color: #777;
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .notice {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: #d9f5e3;
+            color: #176b36;
+        }
+
+        .error {
+            display: block;
+            background: #ffe0e0;
+            color: #a11;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .available {
+            background: #d9f5e3;
+            color: #176b36;
+        }
+
+        .unavailable {
+            background: #ffe0e0;
+            color: #a11;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">FoodieHub</div>
+
+    <div>
+        <a href="admin.html">Dashboard</a>
+        <a href="admin-manage.html">Restaurants</a>
+        <a href="#" onclick="logoutAdmin()">Logout</a>
+    </div>
+</header>
+
+<main>
+
+    <h1>Food Management</h1>
+    <p class="subtitle">
+        Add, edit, manage availability and remove food items.
+    </p>
+
+    <div id="notice" class="notice"></div>
+
+    <section class="panel">
+
+        <h2 id="form-title">Add New Food Item</h2>
+        <br>
+
+        <form id="food-form">
+
+            <div class="form-grid">
+
+                <input
+                    id="name"
+                    placeholder="Food Name"
+                    required
+                >
+
+                <input
+                    id="category"
+                    placeholder="Category (e.g. Pizza)"
+                    required
+                >
+
+                <textarea
+                    id="description"
+                    class="full"
+                    placeholder="Food Description"
+                    required
+                ></textarea>
+
+                <input
+                    id="image"
+                    class="full"
+                    type="url"
+                    placeholder="Food Image URL"
+                    required
+                >
+
+                <input
+                    id="price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Price (₹)"
+                    required
+                >
+
+                <select id="restaurant" required>
+                    <option value="">Loading restaurants...</option>
+                </select>
+
+                <label class="toggle">
+                    <input type="checkbox" id="isVeg">
+                    Vegetarian
+                </label>
+
+                <label class="toggle">
+                    <input type="checkbox" id="isAvailable" checked>
+                    Available for ordering
+                </label>
+
+            </div>
+
+            <br>
+
+            <button type="submit" id="save-btn">
+                Add Food Item
+            </button>
+
+            <button
+                type="button"
+                class="secondary"
+                id="cancel-btn"
+                onclick="resetForm()"
+                hidden
+            >
+                Cancel Edit
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>All Food Items</h2>
+        <br>
+
+        <div id="food-list" class="food-list">
+            Loading food items...
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    const API_BASE = "http://localhost:5000/api";
+
+    const token = localStorage.getItem("foodiehub-token");
+
+    let foods = [];
+    let restaurants = [];
+    let editingId = null;
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function showNotice(message, type = "success") {
+        const notice = document.getElementById("notice");
+
+        notice.textContent = message;
+        notice.className = "notice " + type;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function logoutAdmin() {
+        localStorage.removeItem("foodiehub-token");
+        localStorage.removeItem("foodiehub-user");
+
+        window.location.replace("index.html");
+    }
+
+    function checkAdmin() {
+        let user = null;
+
+        try {
+            user = JSON.parse(
+                localStorage.getItem("foodiehub-user")
+            );
+        } catch (error) {
+            user = null;
+        }
+
+        if (!token || !user || user.role !== "admin") {
+            alert("Please log in with an admin account.");
+            window.location.replace("index.html");
+            return false;
+        }
+
+        return true;
+    }
+
+    function authHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        };
+    }
+
+    function formatPrice(value) {
+        return "₹" + Number(value || 0).toFixed(2);
+    }
+
+    // LOAD RESTAURANTS INTO DROPDOWN
+
+    async function loadRestaurants() {
+        const select = document.getElementById("restaurant");
+
+        try {
+            const response = await fetch(
+                `${API_BASE}/restaurants`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load restaurants."
+                );
+            }
+
+            restaurants = data.restaurants || [];
+
+            select.innerHTML = `
+                <option value="">Select Restaurant</option>
+                ${restaurants.map(restaurant => `
+                    <option value="${escapeHTML(restaurant._id)}">
+                        ${escapeHTML(restaurant.name)}
+                    </option>
+                `).join("")}
+            `;
+
+            if (restaurants.length === 0) {
+                select.innerHTML =
+                    '<option value="">Add a restaurant first</option>';
+            }
+
+        } catch (error) {
+            select.innerHTML =
+                '<option value="">Unable to load restaurants</option>';
+
+            showNotice(error.message, "error");
+        }
+    }
+
+    // LOAD FOOD ITEMS
+
+    async function loadFoods() {
+        const container = document.getElementById("food-list");
+
+        container.textContent = "Loading food items...";
+
+        try {
+            const response = await fetch(`${API_BASE}/foods`);
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load food items."
+                );
+            }
+
+            foods = data.foods || [];
+
+            renderFoods();
+
+        } catch (error) {
+            container.textContent = error.message;
+        }
+    }
+
+    // DISPLAY FOOD ITEMS
+
+    function renderFoods() {
+        const container = document.getElementById("food-list");
+
+        if (foods.length === 0) {
+            container.textContent =
+                "No food items found. Add your first food item above.";
+            return;
+        }
+
+        container.innerHTML = foods.map(food => {
+
+            const restaurantName =
+                food.restaurant && typeof food.restaurant === "object"
+                    ? food.restaurant.name
+                    : "Restaurant";
+
+            return `
+                <article class="food-card">
+
+                    <img
+                        src="${escapeHTML(food.image)}"
+                        alt="${escapeHTML(food.name)}"
+                        onerror="this.style.display='none'"
+                    >
+
+                    <div class="food-info">
+
+                        <h3>${escapeHTML(food.name)}</h3>
+
+                        <p>${escapeHTML(food.category)}</p>
+
+                        <p>${escapeHTML(food.description)}</p>
+
+                        <p><strong>${formatPrice(food.price)}</strong></p>
+
+                        <p>Restaurant: ${escapeHTML(restaurantName)}</p>
+
+                        <p>${food.isVeg ? "🟢 Vegetarian" : "🔴 Non-Vegetarian"}</p>
+
+                        <span class="status ${
+                            food.isAvailable ? "available" : "unavailable"
+                        }">
+                            ${food.isAvailable ? "Available" : "Unavailable"}
+                        </span>
+
+                        <div class="actions">
+
+                            <button
+                                type="button"
+                                onclick="editFood('${food._id}')"
+                            >
+                                Edit
+                            </button>
+
+                            <button
+                                type="button"
+                                class="delete"
+                                onclick="deleteFood('${food._id}')"
+                            >
+                                Delete
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+            `;
+        }).join("");
+    }
+
+    // ADD OR UPDATE FOOD
+
+    document.getElementById("food-form")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const foodData = {
+                name: document.getElementById("name").value.trim(),
+                category: document.getElementById("category").value.trim(),
+                description: document.getElementById("description").value.trim(),
+                image: document.getElementById("image").value.trim(),
+                price: Number(document.getElementById("price").value),
+                restaurant: document.getElementById("restaurant").value,
+                isVeg: document.getElementById("isVeg").checked,
+                isAvailable: document.getElementById("isAvailable").checked
+            };
+
+            if (!foodData.restaurant) {
+                showNotice("Please select a restaurant.", "error");
+                return;
+            }
+
+            const button = document.getElementById("save-btn");
+
+            button.disabled = true;
+            button.textContent = "Saving...";
+
+            try {
+                const url = editingId
+                    ? `${API_BASE}/foods/${editingId}`
+                    : `${API_BASE}/foods`;
+
+                const response = await fetch(url, {
+                    method: editingId ? "PUT" : "POST",
+                    headers: authHeaders(),
+                    body: JSON.stringify(foodData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to save food item."
+                    );
+                }
+
+                showNotice(
+                    editingId
+                        ? "Food item updated successfully."
+                        : "Food item added successfully."
+                );
+
+                resetForm();
+
+                await loadFoods();
+
+            } catch (error) {
+                showNotice(error.message, "error");
+
+            } finally {
+                button.disabled = false;
+                button.textContent = editingId
+                    ? "Update Food Item"
+                    : "Add Food Item";
+            }
+        });
+
+    // EDIT FOOD
+
+    function editFood(id) {
+        const food = foods.find(item => item._id === id);
+
+        if (!food) return;
+
+        editingId = id;
+
+        document.getElementById("name").value = food.name || "";
+        document.getElementById("category").value = food.category || "";
+        document.getElementById("description").value = food.description || "";
+        document.getElementById("image").value = food.image || "";
+        document.getElementById("price").value = food.price ?? "";
+
+        const restaurantId =
+            food.restaurant && typeof food.restaurant === "object"
+                ? food.restaurant._id
+                : food.restaurant;
+
+        document.getElementById("restaurant").value =
+            restaurantId || "";
+
+        document.getElementById("isVeg").checked =
+            Boolean(food.isVeg);
+
+        document.getElementById("isAvailable").checked =
+            food.isAvailable !== false;
+
+        document.getElementById("form-title").textContent =
+            "Edit Food Item";
+
+        document.getElementById("save-btn").textContent =
+            "Update Food Item";
+
+        document.getElementById("cancel-btn").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // RESET FORM
+
+    function resetForm() {
+        editingId = null;
+
+        document.getElementById("food-form").reset();
+
+        document.getElementById("isAvailable").checked = true;
+
+        document.getElementById("form-title").textContent =
+            "Add New Food Item";
+
+        document.getElementById("save-btn").textContent =
+            "Add Food Item";
+
+        document.getElementById("cancel-btn").hidden = true;
+    }
+
+    // DELETE FOOD
+
+    async function deleteFood(id) {
+        const food = foods.find(item => item._id === id);
+
+        if (!food) return;
+
+        const confirmed = confirm(
+            `Are you sure you want to permanently delete ${food.name}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(
+                `${API_BASE}/foods/${id}`,
+                {
+                    method: "DELETE",
+                    headers: authHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to delete food item."
+                );
+            }
+
+            showNotice("Food item deleted successfully.");
+
+            await loadFoods();
+
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    }
+
+    // INITIALIZE PAGE
+
+    if (checkAdmin()) {
+        loadRestaurants();
+        loadFoods();
+    }
+
+</script>
+
+</body>
+</html>

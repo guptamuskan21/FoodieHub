@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub - Restaurant Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f6fa;
+            color: #292929;
+        }
+
+        header {
+            background: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .brand {
+            color: #ed6500;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        header a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px #00000008;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #ed6500;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #555;
+        }
+
+        .delete {
+            background: #d93025;
+        }
+
+        .restaurant-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .restaurant-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .restaurant-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .restaurant-info {
+            padding: 16px;
+        }
+
+        .restaurant-info p {
+            color: #777;
+            margin: 8px 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .notice {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: #d9f5e3;
+            color: #176b36;
+        }
+
+        .error {
+            display: block;
+            background: #ffe0e0;
+            color: #a11;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            header {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">FoodieHub</div>
+    <div>
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="#" onclick="logoutAdmin()">Logout</a>
+    </div>
+</header>
+
+<main>
+
+    <h1>Restaurant Management</h1>
+    <p class="subtitle">Add, edit and remove restaurants from FoodieHub.</p>
+
+    <div id="notice" class="notice"></div>
+
+    <section class="panel">
+
+        <h2 id="form-title">Add New Restaurant</h2>
+
+        <br>
+
+        <form id="restaurant-form">
+
+            <div class="form-grid">
+
+                <input id="name" placeholder="Restaurant Name" required>
+
+                <input id="cuisine" placeholder="Cuisine (e.g. Italian)" required>
+
+                <input id="image" class="full"
+                    placeholder="Restaurant Image URL" required>
+
+                <textarea id="description" class="full"
+                    placeholder="Restaurant Description" required></textarea>
+
+                <input id="deliveryTime"
+                    placeholder="Delivery Time (e.g. 25-35 mins)" required>
+
+                <input id="deliveryFee" type="number"
+                    min="0" step="0.01" placeholder="Delivery Fee" value="0">
+
+            </div>
+
+            <br>
+
+            <button type="submit" id="save-btn">Add Restaurant</button>
+            <button type="button" class="secondary"
+                id="cancel-btn" onclick="resetForm()" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>All Restaurants</h2>
+        <br>
+
+        <div id="restaurant-list" class="restaurant-list">
+            Loading restaurants...
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    const API_BASE = "http://localhost:5000/api";
+
+    const token = localStorage.getItem("foodiehub-token");
+
+    let restaurants = [];
+    let editingId = null;
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function showNotice(message, type = "success") {
+        const notice = document.getElementById("notice");
+        notice.textContent = message;
+        notice.className = "notice " + type;
+    }
+
+    function logoutAdmin() {
+        localStorage.removeItem("foodiehub-token");
+        localStorage.removeItem("foodiehub-user");
+        window.location.replace("index.html");
+    }
+
+    function checkAdmin() {
+        let user;
+
+        try {
+            user = JSON.parse(localStorage.getItem("foodiehub-user"));
+        } catch {
+            user = null;
+        }
+
+        if (!token || !user || user.role !== "admin") {
+            alert("Please log in with an admin account.");
+            window.location.replace("index.html");
+            return false;
+        }
+
+        return true;
+    }
+
+    function authHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        };
+    }
+
+    async function loadRestaurants() {
+        const container = document.getElementById("restaurant-list");
+
+        container.textContent = "Loading restaurants...";
+
+        try {
+            const response = await fetch(`${API_BASE}/restaurants`);
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load restaurants.");
+            }
+
+            restaurants = data.restaurants || [];
+            renderRestaurants();
+
+        } catch (error) {
+            container.textContent = error.message;
+        }
+    }
+
+    function renderRestaurants() {
+        const container = document.getElementById("restaurant-list");
+
+        if (restaurants.length === 0) {
+            container.textContent = "No restaurants found. Add your first restaurant above.";
+            return;
+        }
+
+        container.innerHTML = restaurants.map(restaurant => `
+            <article class="restaurant-card">
+
+                <img src="${escapeHTML(restaurant.image)}"
+                     alt="${escapeHTML(restaurant.name)}"
+                     onerror="this.style.display='none'">
+
+                <div class="restaurant-info">
+
+                    <h3>${escapeHTML(restaurant.name)}</h3>
+
+                    <p>${escapeHTML(restaurant.cuisine)}</p>
+
+                    <p>${escapeHTML(restaurant.description)}</p>
+
+                    <p>Delivery: ${escapeHTML(restaurant.deliveryTime)}</p>
+
+                    <p>Delivery Fee: ₹${Number(restaurant.deliveryFee || 0).toFixed(2)}</p>
+
+                    <p>Status: ${restaurant.isActive ? "Active" : "Inactive"}</p>
+
+                    <div class="actions">
+
+                        <button type="button"
+                            onclick="editRestaurant('${restaurant._id}')">
+                            Edit
+                        </button>
+
+                        <button type="button" class="delete"
+                            onclick="deleteRestaurant('${restaurant._id}')">
+                            Delete
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+        `).join("");
+    }
+
+    document.getElementById("restaurant-form")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const restaurantData = {
+                name: document.getElementById("name").value.trim(),
+                cuisine: document.getElementById("cuisine").value.trim(),
+                image: document.getElementById("image").value.trim(),
+                description: document.getElementById("description").value.trim(),
+                deliveryTime: document.getElementById("deliveryTime").value.trim(),
+                deliveryFee: Number(document.getElementById("deliveryFee").value || 0)
+            };
+
+            const button = document.getElementById("save-btn");
+            button.disabled = true;
+            button.textContent = "Saving...";
+
+            try {
+                const url = editingId
+                    ? `${API_BASE}/restaurants/${editingId}`
+                    : `${API_BASE}/restaurants`;
+
+                const response = await fetch(url, {
+                    method: editingId ? "PUT" : "POST",
+                    headers: authHeaders(),
+                    body: JSON.stringify(restaurantData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Unable to save restaurant.");
+                }
+
+                showNotice(
+                    editingId
+                        ? "Restaurant updated successfully."
+                        : "Restaurant added successfully."
+                );
+
+                resetForm();
+                await loadRestaurants();
+
+            } catch (error) {
+                showNotice(error.message, "error");
+
+            } finally {
+                button.disabled = false;
+                button.textContent = editingId ? "Update Restaurant" : "Add Restaurant";
+            }
+        });
+
+    function editRestaurant(id) {
+        const restaurant = restaurants.find(item => item._id === id);
+
+        if (!restaurant) return;
+
+        editingId = id;
+
+        document.getElementById("name").value = restaurant.name || "";
+        document.getElementById("cuisine").value = restaurant.cuisine || "";
+        document.getElementById("image").value = restaurant.image || "";
+        document.getElementById("description").value = restaurant.description || "";
+        document.getElementById("deliveryTime").value = restaurant.deliveryTime || "";
+        document.getElementById("deliveryFee").value = restaurant.deliveryFee || 0;
+
+        document.getElementById("form-title").textContent = "Edit Restaurant";
+        document.getElementById("save-btn").textContent = "Update Restaurant";
+        document.getElementById("cancel-btn").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+        editingId = null;
+
+        document.getElementById("restaurant-form").reset();
+        document.getElementById("deliveryFee").value = 0;
+
+        document.getElementById("form-title").textContent = "Add New Restaurant";
+        document.getElementById("save-btn").textContent = "Add Restaurant";
+        document.getElementById("cancel-btn").hidden = true;
+    }
+
+    async function deleteRestaurant(id) {
+        const restaurant = restaurants.find(item => item._id === id);
+
+        if (!restaurant) return;
+
+        const confirmed = confirm(
+            `Are you sure you want to delete ${restaurant.name}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(
+                `${API_BASE}/restaurants/${id}`,
+                {
+                    method: "DELETE",
+                    headers: authHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to delete restaurant.");
+            }
+
+            showNotice("Restaurant deleted successfully.");
+            await loadRestaurants();
+
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    }
+
+    if (checkAdmin()) {
+        loadRestaurants();
+    }
+</script>
+
+</body>
+</html>
