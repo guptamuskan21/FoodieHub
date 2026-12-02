@@ -1,20 +1,41 @@
+
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 require("dotenv").config();
 
+// Import routes
 const authRoutes = require("./routes/authRoutes");
 const protectedRoutes = require("./routes/protectedRoutes");
 const restaurantRoutes = require("./routes/restaurantRoutes");
 const foodRoutes = require("./routes/foodRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 
+// Initialize Express
 const app = express();
 
-app.use(cors());
+// Allowed frontend origins
+const allowedOrigins = [
+  "https://foodiehub-oqrd.onrender.com",
+  "http://127.0.0.1:5500",
+  "http://localhost:5500"
+];
+
+// CORS configuration
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  }
+}));
+
+// Middleware
 app.use(express.json());
 
-// Routes
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/protected", protectedRoutes);
 app.use("/api/restaurants", restaurantRoutes);
