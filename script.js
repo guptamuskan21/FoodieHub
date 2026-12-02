@@ -3,7 +3,7 @@
 
 // ================= CONFIGURATION =================
 
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "https://foodiehub-backend-6sii.onrender.com/api";
 
 const TOKEN_STORAGE_KEY = "foodiehub-token";
 const USER_STORAGE_KEY = "foodiehub-user";
