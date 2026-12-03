@@ -4,6 +4,20 @@ A full-stack food ordering website built using **HTML, CSS, JavaScript, Node.js,
 
 FoodieHub provides customers with an online food ordering experience and gives administrators tools to manage restaurants, food items, and customer orders through a dedicated dashboard.
 
+## 🌐 Live Demo
+
+**[🚀 Visit FoodieHub — Live Customer Website](https://foodiehub-oqrd.onrender.com)**
+
+Explore the customer-facing application directly in your browser:
+
+- Browse restaurants and food items.
+- Search and explore the food menu.
+- Add items to your shopping cart.
+- Register and log in.
+- Place orders and track their status.
+
+> **Demo note:** The public live link is intended for the customer experience. Administrative operations are protected by backend authentication and authorization. The Render free-tier service may take some time to wake up after inactivity.
+
 ---
 
 ## 📌 Overview
@@ -56,8 +70,10 @@ Delivery charges are calculated by the backend during order placement.
 | ODM | Mongoose |
 | Authentication | JSON Web Token (JWT) |
 | Password Hashing | bcryptjs |
+| Security | Helmet, express-rate-limit |
 | API Testing | Postman |
 | Version Control | Git and GitHub |
+| Deployment | Render |
 | Code Editor | Visual Studio Code |
 
 ---
@@ -74,8 +90,8 @@ FoodieHub follows a frontend-backend architecture.
               HTML / CSS / JS
                     |
                     v
-               REST API
-              Express.js
+                REST API
+               Express.js
                     |
                     v
               BACKEND LOGIC
@@ -91,7 +107,7 @@ FoodieHub follows a frontend-backend architecture.
                   Orders
                     |
                     v
-                 MongoDB
+                  MongoDB
 ```
 
 ### Main Components
@@ -127,7 +143,7 @@ FoodieHub/
 │   │
 │   ├── server.js
 │   ├── package.json
-│   └── .env
+│   └── .env                 # Local only; not committed
 │
 ├── index.html
 ├── admin.html
@@ -173,13 +189,14 @@ npm install
 
 Create a `.env` file inside the `backend` directory.
 
-Add your MongoDB connection string:
+Add your configuration:
 
 ```env
 MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_private_jwt_secret
 ```
 
-Also configure the JWT secret using the exact environment variable name expected by your authentication code.
+Use your own MongoDB connection string and a strong, private JWT secret.
 
 **Security:** Never commit your `.env` file, database credentials, or secret keys to GitHub.
 
@@ -229,15 +246,7 @@ The backend exposes the following API route groups:
 GET /api/health
 ```
 
-Checks whether the API is running.
-
-### Database Status
-
-```http
-GET /api/db-status
-```
-
-Checks the MongoDB connection status.
+Checks whether the API and database connection are available.
 
 ---
 
@@ -247,15 +256,19 @@ FoodieHub incorporates:
 
 - JWT-based authentication
 - Protected API routes
-- Admin authorization middleware
+- Role-based admin authorization middleware
 - Password hashing with bcryptjs
+- Login and registration rate limiting
+- Security headers using Helmet
+- Input validation and allowed-field filtering
 - Environment variables for sensitive configuration
+- Backend-side order price and delivery fee calculation
 
 ---
 
 ## 📸 Screenshots
 
-Screenshots of the following application sections will be added:
+Application screenshots can be added here to demonstrate:
 
 - Customer homepage
 - Restaurant listings
@@ -270,12 +283,11 @@ Screenshots of the following application sections will be added:
 
 ## 🚀 Future Enhancements
 
-- Online payment gateway integration
+- Integration with a real online payment gateway
 - Restaurant search and advanced filtering
-- Improved mobile responsiveness
 - Email and order notifications
-- Cloud deployment
 - Advanced order analytics
+- Improved customer experience and additional features
 
 ---
 
@@ -291,12 +303,13 @@ Through this project, I gained practical experience in:
 - Backend business logic
 - Frontend-backend communication
 - Git and GitHub version control
+- Application deployment
 
 ---
 
 ## 👨‍💻 Author
 
-Muskan
+**Muskan**
 
 GitHub: [@guptamuskan21](https://github.com/guptamuskan21)
 
@@ -307,17 +320,3 @@ GitHub: [@guptamuskan21](https://github.com/guptamuskan21)
 <p align="center">
   <strong>FoodieHub — Bringing food ordering and management together.</strong>
 </p>
-
-
-
-## 🌐 Live Demo
-
-Experience FoodieHub directly in your browser!
-
-**[🚀 Visit FoodieHub – Live Website](https://foodiehub-oqrd.onrender.com)**
-
-Explore the customer-facing application, browse restaurants and food items,
-add items to your cart, register, log in, and experience the ordering workflow.
-
-> Note: The live demo provides the customer experience.
-> Administrative functionality is restricted to authorized administrators.
