@@ -307,3 +307,17 @@ GitHub: [@guptamuskan21](https://github.com/guptamuskan21)
 <p align="center">
   <strong>FoodieHub — Bringing food ordering and management together.</strong>
 </p>
+
+
+
+## 🌐 Live Demo
+
+Experience FoodieHub directly in your browser!
+
+**[🚀 Visit FoodieHub – Live Website](https://foodiehub-oqrd.onrender.com)**
+
+Explore the customer-facing application, browse restaurants and food items,
+add items to your cart, register, log in, and experience the ordering workflow.
+
+> Note: The live demo provides the customer experience.
+> Administrative functionality is restricted to authorized administrators.
