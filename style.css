@@ -1586,16 +1586,39 @@ button {
     }
 
 
-    /* Restaurants */
-
+    /* Restaurants - Mobile */
     .restaurant-grid {
-        grid-template-columns: 1fr;
-
-        gap: 18px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .restaurant-card > img {
-        height: 210px;
+        height: 115px;
+    }
+
+    .restaurant-info {
+        padding: 10px;
+    }
+
+    .restaurant-info h3 {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .restaurant-info > p {
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+
+    .restaurant-meta {
+        gap: 6px;
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+
+    .restaurant-info button {
+        padding: 9px 5px;
+        font-size: 11px;
     }
 
 
@@ -1632,18 +1655,50 @@ button {
     }
 
 
-    /* Food cards */
-
+    /* Food cards - Mobile */
     .food-grid {
-        grid-template-columns: 1fr;
-
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .food-card > img {
-        height: 220px;
+        height: 115px;
     }
 
+    .food-info {
+        padding: 10px;
+    }
+
+    .food-info h3 {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .rating {
+        font-size: 11px;
+    }
+
+    .food-description {
+        font-size: 11px;
+        line-height: 1.4;
+        margin-bottom: 8px;
+    }
+
+    .food-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+    }
+
+    .price {
+        font-size: 13px;
+    }
+
+    .add-to-cart-btn {
+        width: 100%;
+        padding: 9px 5px;
+        font-size: 11px;
+    }
 
     /* Cart */
 
@@ -1773,7 +1828,7 @@ button {
     }
 
     .food-info {
-        padding: 16px;
+        padding: 10px;
     }
 
     .food-bottom {

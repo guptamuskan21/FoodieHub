@@ -6,19 +6,17 @@ FoodieHub provides customers with an online food ordering experience and gives a
 
 ## 🌐 Live Demo
 
-**[🚀 Visit FoodieHub — Live Customer Website](https://foodiehub-oqrd.onrender.com)**
+**[🚀 Visit FoodieHub — Live Customer Website](https://foodiehub-oqrd.onrender.com/)**
 
-Explore the customer-facing application directly in your browser:
+Explore the customer-facing application:
 
 - Browse restaurants and food items.
 - Search and explore the food menu.
-- Add items to your shopping cart.
+- Add items to the shopping cart.
 - Register and log in.
 - Place orders and track their status.
 
 > **Demo note:** The public live link is intended for the customer experience. Administrative operations are protected by backend authentication and authorization. The Render free-tier service may take some time to wake up after inactivity.
-
----
 
 ## 📌 Overview
 
@@ -29,24 +27,30 @@ The platform connects a customer-facing website with a backend REST API and Mong
 ## ✨ Features
 
 ### 👤 Customer Features
-- User registration and login
-- JWT-based authentication
-- Browse restaurants and available food items
-- View food details and prices
-- Add items to the shopping cart
-- Manage cart quantities
-- Checkout and place orders
-- View order history
-- Track order status
-- Automatic delivery fee calculation
+
+- User registration and login.
+- JWT-based authentication.
+- Browse restaurants and available food items.
+- View food details and prices.
+- Search and filter food items by category.
+- Add items to the shopping cart.
+- Manage cart quantities and remove items.
+- Checkout and place orders.
+- View order history.
+- Track order status.
+- Automatic delivery fee calculation.
+- Responsive desktop and mobile layouts.
 
 ### 🛠️ Admin Dashboard
-- Protected admin access
-- Add, edit, and delete restaurants
-- Add, edit, and delete food items
-- Manage food availability
-- View customer orders
-- Update order status
+
+- Protected admin access.
+- Add, edit, and delete restaurants.
+- Add, edit, and delete food items.
+- Manage food availability.
+- View customer orders.
+- View order statistics.
+- Update order status.
+- Manage restaurant and food information.
 
 ### 💰 Delivery Fee System
 
@@ -56,8 +60,6 @@ The platform connects a customer-facing website with a backend REST API and Mong
 | Above ₹300 | Free |
 
 Delivery charges are calculated by the backend during order placement.
-
----
 
 ## 🧰 Technology Stack
 
@@ -76,38 +78,82 @@ Delivery charges are calculated by the backend during order placement.
 | Deployment | Render |
 | Code Editor | Visual Studio Code |
 
----
+## 📸 Screenshots
+
+### 🖥️ Desktop Customer Preview
+
+**Homepage**
+
+![Desktop Homepage](screenshots/desktop-home.png)
+
+**Restaurant Listings**
+
+![Desktop Restaurants](screenshots/desktop-restaurants.png)
+
+**Food Menu**
+
+![Desktop Menu](screenshots/desktop-menu.png)
+
+**Order Tracking**
+
+![Desktop Orders](screenshots/desktop-orders.png)
+
+### 📱 Mobile Responsive Preview
+
+FoodieHub is optimized for mobile screens with compact cards and a two-column layout for restaurants and food items.
+
+**Mobile Homepage and Restaurants**
+
+![Mobile Homepage](screenshots/mobile-home.png)
+
+**Mobile Food Categories and Menu**
+
+![Mobile Menu](screenshots/mobile-menu.png)
+
+**Mobile Order Tracking**
+
+![Mobile Orders](screenshots/mobile-orders.png)
+
+### ⚙️ Admin Dashboard Preview
+
+**Admin Dashboard and Order Management**
+
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+**Food Management**
+
+![Admin Food Management](screenshots/admin-food-management.png)
 
 ## 🏗️ Application Architecture
 
 FoodieHub follows a frontend-backend architecture.
 
 ```text
-             CUSTOMER / ADMIN
-                    |
-                    v
-             FRONTEND WEBSITE
-              HTML / CSS / JS
-                    |
-                    v
-                REST API
-               Express.js
-                    |
-                    v
-              BACKEND LOGIC
-                    |
-          +---------+---------+
-          |         |         |
-          v         v         v
-        Users   Restaurants  Foods
-          |         |         |
-          +---------+---------+
-                    |
-                    v
-                  Orders
-                    |
-                    v
-                  MongoDB
+                 CUSTOMER / ADMIN
+                        |
+                        v
+                 FRONTEND WEBSITE
+                  HTML / CSS / JS
+                        |
+                        v
+                     REST API
+                    Express.js
+                        |
+                        v
+                   BACKEND LOGIC
+                        |
+             +----------+----------+
+             |          |          |
+             v          v          v
+           Users   Restaurants   Foods
+             |          |          |
+             +----------+----------+
+                        |
+                        v
+                      Orders
+                        |
+                        v
+                      MongoDB
 ```
 
 ### Main Components
@@ -115,8 +161,6 @@ FoodieHub follows a frontend-backend architecture.
 - **Frontend:** Handles the customer website, admin dashboard, and user interactions.
 - **Backend:** Handles API requests, authentication, authorization, and application logic.
 - **Database:** Stores user, restaurant, food, and order information.
-
----
 
 ## 📂 Project Structure
 
@@ -143,7 +187,18 @@ FoodieHub/
 │   │
 │   ├── server.js
 │   ├── package.json
-│   └── .env                 # Local only; not committed
+│   └── .env
+│
+├── screenshots/
+│   ├── admin-dashboard.png
+│   ├── admin-food-management.png
+│   ├── desktop-home.png
+│   ├── desktop-restaurants.png
+│   ├── desktop-menu.png
+│   ├── desktop-orders.png
+│   ├── mobile-home.png
+│   ├── mobile-menu.png
+│   └── mobile-orders.png
 │
 ├── index.html
 ├── admin.html
@@ -155,16 +210,14 @@ FoodieHub/
 └── README.md
 ```
 
----
-
 ## ⚙️ Installation and Setup
 
 ### Prerequisites
 
-- Node.js and npm
-- MongoDB Atlas account or local MongoDB installation
-- Git
-- Visual Studio Code
+- Node.js and npm.
+- MongoDB Atlas account or local MongoDB installation.
+- Git.
+- Visual Studio Code.
 
 ### 1. Clone the Repository
 
@@ -226,8 +279,6 @@ Open the root `index.html` file using the Visual Studio Code Live Server extensi
 
 Keep the backend server running while using features that require API communication.
 
----
-
 ## 🔌 API Modules
 
 The backend exposes the following API route groups:
@@ -248,64 +299,42 @@ GET /api/health
 
 Checks whether the API and database connection are available.
 
----
-
 ## 🔐 Security
 
 FoodieHub incorporates:
 
-- JWT-based authentication
-- Protected API routes
-- Role-based admin authorization middleware
-- Password hashing with bcryptjs
-- Login and registration rate limiting
-- Security headers using Helmet
-- Input validation and allowed-field filtering
-- Environment variables for sensitive configuration
-- Backend-side order price and delivery fee calculation
-
----
-
-## 📸 Screenshots
-
-Application screenshots can be added here to demonstrate:
-
-- Customer homepage
-- Restaurant listings
-- Food menu
-- Shopping cart and checkout
-- Order tracking
-- Admin dashboard
-- Restaurant management
-- Food management
-
----
+- JWT-based authentication.
+- Protected API routes.
+- Role-based admin authorization middleware.
+- Password hashing with bcryptjs.
+- Login and registration rate limiting.
+- Security headers using Helmet.
+- Input validation and allowed-field filtering.
+- Environment variables for sensitive configuration.
+- Backend-side order price and delivery fee calculation.
 
 ## 🚀 Future Enhancements
 
-- Integration with a real online payment gateway
-- Restaurant search and advanced filtering
-- Email and order notifications
-- Advanced order analytics
-- Improved customer experience and additional features
-
----
+- Integration with a real online payment gateway.
+- Restaurant search and advanced filtering.
+- Email and order notifications.
+- Advanced order analytics.
+- Further improvements to the customer experience.
 
 ## 🎯 Learning Outcomes
 
 Through this project, I gained practical experience in:
 
-- Full-stack web development
-- REST API development and integration
-- MongoDB database management
-- Authentication and authorization
-- CRUD operations
-- Backend business logic
-- Frontend-backend communication
-- Git and GitHub version control
-- Application deployment
-
----
+- Full-stack web development.
+- REST API development and integration.
+- MongoDB database management.
+- Authentication and authorization.
+- CRUD operations.
+- Backend business logic.
+- Frontend-backend communication.
+- Responsive web design.
+- Git and GitHub version control.
+- Application deployment.
 
 ## 👨‍💻 Author
 
